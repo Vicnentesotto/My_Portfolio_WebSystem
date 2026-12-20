@@ -402,7 +402,7 @@ body:not(.doom) .spell:not(.cast){opacity:0!important;visibility:hidden}
 .scrollbar{position:fixed;left:0;top:0;height:3px;width:100%;z-index:80;transform-origin:left;transform:scaleX(0);background:var(--grad);box-shadow:0 0 10px var(--b);pointer-events:none}
 
 /* ===== Doom title card ===== */
-.doomtitle{position:fixed;inset:0;z-index:160;display:grid;place-content:center;text-align:center;pointer-events:none;color:#c9ffe0;animation:dtBg 2.7s ease forwards}
+.doomtitle{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;margin:0;z-index:160;display:grid;place-content:center;text-align:center;pointer-events:none;color:#c9ffe0;animation:dtBg 2.7s ease forwards}
 .doomtitle span{font-family:'Cinzel',Georgia,serif;font-weight:800;font-size:clamp(4rem,18vw,12rem);letter-spacing:.12em;text-shadow:0 0 24px #31ff8a,0 0 80px #31ff8a;animation:dtIn 2.7s cubic-bezier(.2,.8,.2,1) forwards}
 .doomtitle small{letter-spacing:.5em;text-transform:uppercase;font-size:clamp(.7rem,2vw,1rem);color:#31ff8a;opacity:0;animation:dtSub 2.7s ease forwards}
 @keyframes dtBg{0%{background:rgba(0,0,0,0)}15%,70%{background:rgba(0,0,0,0)}100%{background:rgba(0,0,0,0)}}
@@ -471,3 +471,6 @@ body.doom .thought .t-doom{display:inline}
 }
 .thought p.long{font-size:clamp(.58rem,1.05vw,.68rem);padding:0 13% 8%}
 @media (max-width:860px){.thought{left:50%;bottom:calc(100% + 18px);margin-left:calc(clamp(170px,22vw,230px) / -2);transform-origin:50% 100%}}
+
+/* Doom Mode: no glow that follows the cursor */
+body.doom .spot{opacity:0!important;display:none}
