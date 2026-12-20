@@ -286,8 +286,6 @@ function strokePath(p, w, alpha, color){
   ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]));
   ctx.lineWidth = w; ctx.strokeStyle = color.replace("A", alpha); ctx.stroke();
 }
-let trail = [];
-const TRAIL_LIFE = 480;      // how long (ms) the trail lasts. Make it bigger for a longer tail.
 function frame(){
   ctx.clearRect(0, 0, W, H);
   const doom = body.classList.contains("doom");
@@ -303,18 +301,6 @@ function frame(){
   }
   ctx.globalAlpha = 1;
   const now = performance.now();
-  /* cursor trail (Doom Mode): a glowing green ribbon that tapers and fades behind the pointer */
-  trail = trail.filter(p => now - p.t < TRAIL_LIFE);
-  if (trail.length > 1) {
-    ctx.lineCap = ctx.lineJoin = "round";
-    for (let i = 1; i < trail.length; i++) {
-      const a = trail[i - 1], b = trail[i], k = 1 - (now - b.t) / TRAIL_LIFE;      // 1 = fresh, 0 = gone
-      if (Math.hypot(b.x - a.x, b.y - a.y) > 160) continue;                         // pointer jumped, don't draw a long line
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = `rgba(49,255,138,${(.3 * k).toFixed(3)})`; ctx.lineWidth = 3 + 12 * k; ctx.stroke();   // soft glow
-      ctx.strokeStyle = `rgba(210,255,230,${(.9 * k).toFixed(3)})`; ctx.lineWidth = .8 + 3 * k; ctx.stroke(); // bright core
-    }
-  }
   bolts = bolts.filter(b => now - b.t0 < b.life);
   for (const b of bolts) {
     const el = now - b.t0, t = el / b.life, S = b.spr;
@@ -767,18 +753,6 @@ function auraHook(name, origin){
   if (name === "unlock") { unlockAudio(); chargeSound(); refillPool(); startMusic(false); }
   else if (name === "doomOn") { thunder(true); doomTitle(); gain(666, origin && origin.x, origin && origin.y, "doomOn"); }
   else if (name === "doomOff") { toast("Back to light"); stopMusic(); }
-}
-
-/* ---- cursor sparks in Doom Mode ---- */
-let lastSpark = 0;
-if (canHover && !reduceMotion) {
-  addEventListener("pointermove", e => {
-    if (!body.classList.contains("doom")) return;
-    trail.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (trail.length > 70) trail.shift();
-    const now = performance.now(); if (now - lastSpark < 28) return; lastSpark = now;
-    embers.push({ x: e.clientX, y: e.clientY, vx: rand(-.7, .7), vy: rand(-1.1, .3), r: rand(.8, 2.2), life: 1, sway: 0, gold: Math.random() < .3, fast: true });
-    startFx();
-  }, { passive: true });
 }
 
 /* ---- scroll progress ---- */
