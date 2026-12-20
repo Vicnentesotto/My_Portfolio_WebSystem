@@ -745,13 +745,13 @@ function doomTitle(){
   if (reduceMotion) return;
   const d = document.createElement("div"); d.className = "doomtitle";
   d.innerHTML = "<span>DOOM</span><small>Latveria welcomes you</small>";
-  document.body.appendChild(d); setTimeout(() => d.remove(), 2800);
+  document.documentElement.appendChild(d); setTimeout(() => d.remove(), 2800);   // on <html>, so it is always centered on the visible screen
 }
 
 /* ---- hooks called from the Doom Mode code above ---- */
 function auraHook(name, origin){
   if (name === "unlock") { unlockAudio(); chargeSound(); refillPool(); startMusic(false); }
-  else if (name === "doomOn") { thunder(true); doomTitle(); gain(666, origin && origin.x, origin && origin.y, "doomOn"); }
+  else if (name === "doomOn") { thunder(true); setTimeout(doomTitle, 1100); gain(666, origin && origin.x, origin && origin.y, "doomOn"); }
   else if (name === "doomOff") { toast("Back to light"); stopMusic(); }
 }
 
