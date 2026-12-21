@@ -1,9 +1,4 @@
-/* =========================================================
-   John Vincent C. Casia - Portfolio
-   Plain JavaScript, no libraries.
-   ========================================================= */
 
-/* ---------- CONFIG: edit these ---------- */
 const CONFIG = {
   age: 20,
   languages: "English, Tagalog, Bisaya",
@@ -560,13 +555,25 @@ async function deliver(subject, fields){
   if (CONFIG.formEndpoint) {
     const type = /^Hire/i.test(subject) ? "hire" : "feedback";
     const res = await fetch(CONFIG.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type, fields }) });
-    if (!res.ok) throw new Error("Send failed");
+    if (!res.ok) {
+      let detail = ""; try { detail = (await res.json()).error || ""; } catch (e) {}
+      const err = new Error("Send failed"); err.status = res.status; err.detail = detail; throw err;
+    }
     return { mode: "sent", text };
   }
   /* Portfolio project: nothing is actually sent anywhere. Just show the success screen. */
   return { mode: "manual", text };
 }
-function busy(btn, on){ btn.disabled = on; btn.classList.toggle("loading", on); btn.firstElementChild.textContent = on ? "Sending..." : btn.dataset.label; }
+/* A failed send stays on screen (with the error code) so it is not missed. */
+function showSendError(form, err){
+  console.error("Send failed:", err && err.status, err && err.detail, err);
+  let box = form.querySelector(".send-err");
+  if (!box) { box = document.createElement("p"); box.className = "err send-err"; box.setAttribute("role", "alert"); form.appendChild(box); }
+  const code = err && err.status ? ` (error ${err.status}${err.detail ? ": " + err.detail : ""})` : " (no connection)";
+  box.textContent = "Couldn't send your message" + code + ". Please try again.";
+  toast("Couldn't send. Please try again.");
+}
+function busy(btn, on){ if (on && btn.form) { const o = btn.form.querySelector(".send-err"); if (o) o.remove(); } btn.disabled = on; btn.classList.toggle("loading", on); btn.firstElementChild.textContent = on ? "Sending..." : btn.dataset.label; }
 
 /* ---- Hire form ---- */
 const hireForm = $("#hireForm");
@@ -595,7 +602,7 @@ if (hireForm) {
       fields.forEach(([k, v]) => { const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = k; const s = document.createElement("span"); s.textContent = v; d.append(b, s); sum.append(d); });
       hireForm.hidden = true; $("#hireDone").hidden = false; $(".form-head").hidden = true;
       $("#hireCard").scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (err) { toast("Couldn't send. Please try again or email me."); }
+    } catch (err) { showSendError(hireForm, err); }
     busy(submit, false);
   });
   $("#copyReq").addEventListener("click", () => copyText(lastText, "Request copied"));
@@ -636,7 +643,7 @@ if (fbForm) {
       lastText = r.text;
       $("#fbMsg").textContent = r.mode === "sent" ? "Your feedback was sent. It really helps me improve." : "Thank you for your feedback. It really helps me improve.";
       fbForm.hidden = true; $("#fbDone").hidden = false;
-    } catch (err) { toast("Couldn't send. Please try again."); }
+    } catch (err) { showSendError(fbForm, err); }
     busy(submit, false);
   });
   $("#fbCopy").addEventListener("click", () => copyText(lastText, "Feedback copied"));
