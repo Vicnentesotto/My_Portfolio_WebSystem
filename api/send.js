@@ -1,8 +1,4 @@
-/* Vercel serverless function: receives the hire / feedback forms and emails them to you with Resend.
-   Settings live in Vercel > Project > Settings > Environment Variables:
-     RESEND_API_KEY   your Resend API key (required)
-     MAIL_TO          the email that should receive the messages (optional, defaults below)
-*/
+
 const DEFAULT_TO = "Vincent542006@gmail.com";
 const FROM = "Portfolio <onboarding@resend.dev>";
 
@@ -15,7 +11,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const isEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 
-function buildHtml(spec, rows, name, replyTo){
+function buildHtml(spec, rows, name, replyTo, bannerUrl){
   const body = rows.map(([k, v]) => `
         <tr><td style="padding:16px 0;border-top:1px solid #16352a;">
           <div style="font:700 11px/1 ${FONT};letter-spacing:.14em;text-transform:uppercase;color:#4fbf86;margin:0 0 8px;">${esc(k)}</div>
@@ -38,11 +34,14 @@ function buildHtml(spec, rows, name, replyTo){
             <td style="padding-left:12px;font:600 14px/1.3 ${FONT};color:#9ec9b0;">John Vincent Casia<br><span style="font-weight:400;color:#6f9a84;">Portfolio</span></td>
           </tr></table>
         </td></tr>
-        <tr><td style="background:#09130e;border:1px solid #1b4a35;border-radius:18px;padding:30px 30px 26px;">
+        <tr><td style="background:#09130e;border:1px solid #1b4a35;border-radius:18px;overflow:hidden;">
+          <img src="${esc(bannerUrl)}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:17px 17px 0 0;background:#04100a;">
+          <div style="padding:28px 30px 26px;">
           <div style="font:700 12px/1 ${FONT};letter-spacing:.16em;text-transform:uppercase;color:#31ff8a;margin:0 0 10px;">Portfolio inbox</div>
           <div style="font:700 26px/1.2 ${FONT};color:#ffffff;margin:0 0 22px;">${esc(spec.title)}</div>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${body}${button}
           </table>
+          </div>
         </td></tr>
         <tr><td style="padding:18px 6px 0;font:400 12px/1.6 ${FONT};color:#5f8571;text-align:center;">Sent from your portfolio website.</td></tr>
       </table>
@@ -69,11 +68,14 @@ module.exports = async (req, res) => {
 
   const rows = spec.keys.filter(k => got[k]).map(k => [k, got[k]]);
   const replyTo = Object.values(got).find(isEmail);
+  // The banner picture is served from your own website: images/email-banner.jpg
+  const host = (req.headers && (req.headers["x-forwarded-host"] || req.headers.host)) || "localhost";
+  const bannerUrl = `https://${host}/images/email-banner.jpg`;
   const payload = {
     from: FROM,
     to: [process.env.MAIL_TO || DEFAULT_TO],
     subject: spec.subject(name.replace(/[\r\n]+/g, " ")),
-    html: buildHtml(spec, rows, name, replyTo),
+    html: buildHtml(spec, rows, name, replyTo, bannerUrl),
     text: rows.map(([k, v]) => `${k}: ${v}`).join("\n")
   };
   if (replyTo) payload.reply_to = replyTo;
