@@ -7,10 +7,9 @@
 const CONFIG = {
   age: 20,
   languages: "English, Tagalog, Bisaya",
-  // Optional: paste a Formspree (formspree.io) endpoint here so hire requests and
-  // feedback arrive in your inbox without the visitor's email app opening.
-  // Example: "https://formspree.io/f/abcdwxyz"
-  formEndpoint: "https://formspree.io/f/xgaynnal"
+  // Hire requests and feedback are sent to this address, which is the serverless function in /api/send.js (emails you with Resend).
+  // Set it to "" to turn sending off (the form then just shows the success screen).
+  formEndpoint: "/api/send"
 };
 // The contact email is read from the mailto link already in the page footer.
 const OWNER_EMAIL = (() => {
@@ -559,10 +558,8 @@ function setErr(form, id, msg){
 async function deliver(subject, fields){
   const text = fields.map(([k, v]) => `${k}: ${v}`).join("\n");
   if (CONFIG.formEndpoint) {
-    const data = {}; fields.forEach(([k, v]) => data[k] = v); data._subject = subject;
-    const em = fields.map(f => f[1]).find(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim()));
-    if (em) data.email = String(em).trim();      // Formspree uses this as the Reply-To address
-    const res = await fetch(CONFIG.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) });
+    const type = /^Hire/i.test(subject) ? "hire" : "feedback";
+    const res = await fetch(CONFIG.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type, fields }) });
     if (!res.ok) throw new Error("Send failed");
     return { mode: "sent", text };
   }
