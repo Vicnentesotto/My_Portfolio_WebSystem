@@ -1,4 +1,9 @@
+/* =========================================================
+   John Vincent C. Casia - Portfolio
+   Plain JavaScript, no libraries.
+   ========================================================= */
 
+/* ---------- CONFIG: edit these ---------- */
 const CONFIG = {
   age: 20,
   languages: "English, Tagalog, Bisaya",
@@ -134,6 +139,8 @@ fitPreviews(); addEventListener("resize", fitPreviews);
 
 /* ---------- 3D tilt + magnetic buttons + cursor spotlight ---------- */
 const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
+/* Phones and tablets (touch, no mouse): they get a Doom Mode switch instead of typing "doom". */
+const IS_MOBILE = matchMedia("(hover: none) and (pointer: coarse)").matches;
 if (canHover && !reduceMotion) {
   $$("[data-tilt]").forEach(el => {
     el.addEventListener("pointermove", e => {
@@ -204,6 +211,16 @@ addEventListener("pointermove", e => { spotX = e.clientX; spotY = e.clientY; if 
    DOOM MODE
    ========================================================= */
 const body = document.body;
+if (IS_MOBILE) {
+  /* The switch: on the home page it sits just below the profile picture, on other pages inside the menu. */
+  const l = document.createElement("label"); l.className = "doom-switch"; l.title = "Toggle Doom Mode";
+  l.innerHTML = '<input type="checkbox" class="doom-input" aria-label="Doom Mode"><span class="track"><i></i></span><b>Doom Mode</b>';
+  const av = $("#avatar"), row = $(".profile-row"), nav = $("#links");
+  if (av && row) {
+    const wrap = document.createElement("div"); wrap.className = "doom-below"; wrap.appendChild(l);
+    av.after(wrap); row.classList.add("has-doom-below");
+  } else if (nav) nav.appendChild(l);
+}
 const doomInputs = $$(".doom-input");
 const cv = $("#fx"), ctx = cv.getContext("2d");
 let W, H, DPR, embers = [], bolts = [], running = false, boltTimer, pool = [];
@@ -812,6 +829,7 @@ addEventListener("keydown", e => {
 
 /* the thought cloud on the profile: click / tap it to do the same (handy on phones) */
 const thoughtEl = $("#thought");
+if (thoughtEl && IS_MOBILE) thoughtEl.setAttribute("aria-label", "Secret: turn on Doom Mode");
 if (thoughtEl) {
   const fire = () => { unlockAudio(); if (!casting) setDoom(!body.classList.contains("doom"), true, null); };
   thoughtEl.addEventListener("click", e => { e.stopPropagation(); fire(); });
@@ -820,9 +838,11 @@ if (thoughtEl) {
   /* The cloud pops up every 3 seconds. Before Doom Mode it shows the hint. In Doom Mode it
      speaks Doom-style lines, and every 4th line also says how to go back to normal. */
   const textEl = $("#thoughtText");
-  const HINT = "Type \u201cdoom\u201d and enter!";
+  const HINT = IS_MOBILE ? "Turn on Doom Mode for magic!" : "Type \u201cdoom\u201d and enter!";
   const DOOM_LINES = ["I am Doom.", "Doom is not amused.", "Bow before Doom.", "Doom will not be denied.", "Latveria answers to Doom.", "Doom has foreseen this.", "Doom does not ask twice.", "Kneel before Doom."];
-  const BACK_LINES = ["Doom is not amused. Type \u201cdoom\u201d and enter to return to normal.", "Bow before Doom, or type \u201cdoom\u201d and enter to go back to normal.", "Doom grows tired. Type \u201cdoom\u201d and enter again to return to normal."];
+  const BACK_LINES = IS_MOBILE
+    ? ["Doom is not amused. Turn off Doom Mode to return to normal.", "Bow before Doom, or turn off Doom Mode to go back to normal.", "Doom grows tired. Turn off Doom Mode to return to normal."]
+    : ["Doom is not amused. Type \u201cdoom\u201d and enter to return to normal.", "Bow before Doom, or type \u201cdoom\u201d and enter to go back to normal.", "Doom grows tired. Type \u201cdoom\u201d and enter again to return to normal."];
   let n = 0, lastQ = -1, lastB = -1;
   const pick = (arr, last) => { let i; do { i = Math.floor(Math.random() * arr.length); } while (i === last && arr.length > 1); return i; };
   function setText(){
