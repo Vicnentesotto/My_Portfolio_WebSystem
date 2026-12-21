@@ -477,3 +477,12 @@ body.doom .spot{opacity:0!important;display:none}
 
 /* Hide the form once it is sent (the form display rule was overriding the hidden attribute) */
 form[hidden]{display:none}
+
+/* ===== Doom Mode switch below the profile picture (phones/tablets, home page) ===== */
+.doom-below{grid-column:1;grid-row:2;display:flex;justify-content:center;margin-top:14px;position:relative;z-index:6}
+.doom-below .doom-switch{margin:0}
+.profile-row.has-doom-below .avatar,.profile-row.has-doom-below .who,.profile-row.has-doom-below .actions{grid-row:1}
+@media (max-width:860px){
+  .profile-row.has-doom-below .avatar,.profile-row.has-doom-below .who,.profile-row.has-doom-below .actions,.doom-below{grid-row:auto;grid-column:auto}
+  .doom-below{margin-top:16px}
+}
