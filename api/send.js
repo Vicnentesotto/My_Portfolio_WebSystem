@@ -1,5 +1,9 @@
-
-const DEFAULT_TO = "Vincent542006@gmail.com";
+/* Vercel serverless function: receives the hire / feedback forms and emails them to you with Resend.
+   Settings live in Vercel > Project > Settings > Environment Variables:
+     RESEND_API_KEY   your Resend API key (required)
+     MAIL_TO          the email that should receive the messages (optional, defaults below)
+*/
+const DEFAULT_TO = "vincent542006@gmail.com";
 const FROM = "Portfolio <onboarding@resend.dev>";
 
 const SPEC = {
@@ -73,7 +77,7 @@ module.exports = async (req, res) => {
   const bannerUrl = `https://${host}/images/email-banner.jpg`;
   const payload = {
     from: FROM,
-    to: [process.env.MAIL_TO || DEFAULT_TO],
+    to: [String(process.env.MAIL_TO || DEFAULT_TO).trim().toLowerCase()],
     subject: spec.subject(name.replace(/[\r\n]+/g, " ")),
     html: buildHtml(spec, rows, name, replyTo, bannerUrl),
     text: rows.map(([k, v]) => `${k}: ${v}`).join("\n")
@@ -82,7 +86,11 @@ module.exports = async (req, res) => {
 
   try {
     const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    if (!r.ok) { console.error("Resend error", r.status, await r.text()); return res.status(502).json({ ok: false, error: "Email service error" }); }
+    if (!r.ok) {
+      const raw = await r.text(); console.error("Resend error", r.status, raw);
+      let why = ""; try { why = JSON.parse(raw).message || ""; } catch (e) {}
+      return res.status(502).json({ ok: false, error: ("Email service error " + r.status + (why ? ": " + why : "")).slice(0, 220) });
+    }
     return res.status(200).json({ ok: true });
   } catch (e) {
     console.error(e);
