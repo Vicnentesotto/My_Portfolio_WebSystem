@@ -474,3 +474,6 @@ body.doom .thought .t-doom{display:inline}
 
 /* Doom Mode: no glow that follows the cursor */
 body.doom .spot{opacity:0!important;display:none}
+
+/* Hide the form once it is sent (the form display rule was overriding the hidden attribute) */
+form[hidden]{display:none}
